@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Biblios — Library Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #1a1f1a;
+    --surface: #212621;
+    --card:    #272d27;
+    --border:  #343d34;
+    --green:   #4ade80;
+    --teal:    #2dd4bf;
+    --gold:    #fbbf24;
+    --red:     #f87171;
+    --blue:    #60a5fa;
+    --text:    #e8f0e8;
+    --sub:     #7a9a7a;
+    --muted:   #4a5e4a;
+    --radius:  12px;
+    --shadow:  0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; min-height:100vh; }
+
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(74,222,128,0.04) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, rgba(251,191,36,0.03) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    position:sticky; top:0; z-index:100;
+    background:rgba(26,31,26,0.96); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:0 36px; height:64px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand-icon {
+    width:40px; height:40px; border-radius:10px;
+    background:linear-gradient(135deg,#4ade80,#2dd4bf);
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    box-shadow:0 4px 14px rgba(74,222,128,0.25);
+  }
+  .brand-name { font-family:'Lora',serif; font-size:22px; font-weight:700; color:var(--green); letter-spacing:-0.3px; }
+  .brand-sub  { font-size:11px; color:var(--muted); margin-top:-2px; letter-spacing:1.5px; text-transform:uppercase; }
+
+  .hright { display:flex; align-items:center; gap:12px; }
+  .hchip {
+    display:flex; align-items:center; gap:7px;
+    background:var(--surface); border:1px solid var(--border);
+    padding:7px 16px; border-radius:999px;
+    font-size:12px; font-weight:500; color:var(--sub);
+  }
+  .hchip-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── MAIN ── */
+  main { position:relative; z-index:1; max-width:1280px; margin:0 auto; padding:30px 28px; }
+
+  /* ── STATS ── */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+  .scard {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px 20px;
+    box-shadow:var(--shadow); transition:transform .2s, border-color .2s;
+    border-left:3px solid transparent;
+  }
+  .scard:hover { transform:translateY(-2px); }
+  .scard.s1 { border-left-color:var(--green); }
+  .scard.s2 { border-left-color:var(--teal); }
+  .scard.s3 { border-left-color:var(--gold); }
+  .scard.s4 { border-left-color:var(--red); }
+  .sc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .sc-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+  .sc-icon  { font-size:20px; opacity:.7; }
+  .sc-val   { font-family:'Lora',serif; font-size:34px; font-weight:700; line-height:1; }
+  .sv-green { color:var(--green); }
+  .sv-teal  { color:var(--teal); }
+  .sv-gold  { color:var(--gold); }
+  .sv-red   { color:var(--red); }
+
+  /* ── LAYOUT ── */
+  .layout { display:grid; grid-template-columns:320px 1fr; gap:20px; align-items:start; }
+
+  /* ── FORM ── */
+  .fcard {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow); position:sticky; top:80px;
+  }
+  .fcard-head {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    background:rgba(74,222,128,0.05);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .fcard-title { font-family:'Lora',serif; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .fcard-body  { padding:20px; }
+
+  .fg { margin-bottom:13px; }
+  .fl { display:block; font-size:10px; color:var(--sub); text-transform:uppercase; letter-spacing:0.8px; font-weight:600; margin-bottom:5px; }
+  .fi {
+    width:100%; padding:10px 13px;
+    background:var(--card); border:1px solid var(--border);
+    border-radius:8px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .fi:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(74,222,128,0.1); }
+  .fi::placeholder { color:var(--muted); }
+  select.fi { cursor:pointer; }
+  select.fi option { background:var(--card); }
+  .frow { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .btn {
+    padding:10px 16px; border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; border:none; transition:all .2s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary {
+    background:var(--green); color:#1a1f1a;
+    width:100%; justify-content:center; padding:12px;
+    box-shadow:0 4px 14px rgba(74,222,128,0.3);
+  }
+  .btn-primary:hover { background:#86efac; transform:translateY(-1px); }
+  .btn-danger { background:rgba(248,113,113,0.1); color:var(--red); border:1px solid rgba(248,113,113,0.2); }
+  .btn-danger:hover { background:rgba(248,113,113,0.2); }
+  .btn-edit   { background:rgba(74,222,128,0.08); color:var(--green); border:1px solid rgba(74,222,128,0.2); }
+  .btn-edit:hover   { background:rgba(74,222,128,0.15); }
+  .btn-ghost  { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-ghost:hover  { color:var(--sub); }
+  .btn-sm { padding:5px 11px; font-size:11px; border-radius:6px; }
+
+  .factions { display:flex; gap:8px; margin-top:4px; }
+  .factions .btn-primary { flex:1; }
+
+  .mpill {
+    padding:3px 10px; border-radius:999px; font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .mp-add  { background:rgba(74,222,128,0.1); color:var(--green); border:1px solid rgba(74,222,128,0.2); }
+  .mp-edit { background:rgba(251,191,36,0.1); color:var(--gold); border:1px solid rgba(251,191,36,0.2); }
+
+  /* ── BOOKS SECTION ── */
+  .bsection-head {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px; flex-wrap:wrap; gap:12px;
+  }
+  .bsection-title { font-family:'Lora',serif; font-size:20px; font-weight:700; color:var(--text); }
+
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .sw { position:relative; }
+  .si-in {
+    padding:9px 13px 9px 34px; width:200px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; outline:none;
+    transition:border-color .2s;
+  }
+  .si-in:focus { border-color:var(--green); }
+  .si-in::placeholder { color:var(--muted); }
+  .si-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+
+  .genre-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .gtab {
+    padding:5px 14px; border-radius:999px; font-size:11px; font-weight:600;
+    cursor:pointer; border:1px solid var(--border);
+    background:transparent; color:var(--muted); transition:all .2s;
+    font-family:'Inter',sans-serif;
+  }
+  .gtab:hover { color:var(--text); border-color:var(--green); }
+  .gtab.active { background:var(--green); color:#1a1f1a; border-color:var(--green); }
+
+  /* ── BOOK CARDS ── */
+  .books-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px; }
+
+  .book-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden;
+    transition:transform .2s, border-color .2s, box-shadow .2s;
+    animation:fadeUp .35s ease both;
+  }
+  .book-card:hover { transform:translateY(-4px); border-color:var(--green); box-shadow:0 12px 32px rgba(0,0,0,0.4); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  .book-spine {
+    height:6px;
+    background:linear-gradient(90deg, var(--green), var(--teal));
+  }
+  .book-spine.borrowed { background:linear-gradient(90deg, var(--gold), var(--red)); }
+
+  .book-body { padding:16px; }
+  .book-genre-tag {
+    display:inline-block; padding:2px 9px; border-radius:4px;
+    font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;
+    background:rgba(74,222,128,0.1); color:var(--green);
+    border:1px solid rgba(74,222,128,0.15); margin-bottom:8px;
+  }
+  .book-title  { font-family:'Lora',serif; font-size:15px; font-weight:700; line-height:1.3; margin-bottom:4px; color:var(--text); }
+  .book-author { font-size:12px; color:var(--sub); font-style:italic; margin-bottom:10px; }
+  .book-meta   { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .book-year   { font-size:11px; color:var(--muted); font-weight:600; }
+
+  .sbadge { padding:3px 10px; border-radius:999px; font-size:10px; font-weight:700; }
+  .sb-avail    { background:rgba(74,222,128,0.1); color:var(--green); border:1px solid rgba(74,222,128,0.2); }
+  .sb-borrowed { background:rgba(251,191,36,0.1); color:var(--gold); border:1px solid rgba(251,191,36,0.2); }
+  .sb-lost     { background:rgba(248,113,113,0.1); color:var(--red); border:1px solid rgba(248,113,113,0.2); }
+
+  .book-actions { display:flex; gap:7px; }
+  .book-actions .btn { flex:1; justify-content:center; }
+
+  .empty { text-align:center; padding:56px 20px; color:var(--muted); grid-column:1/-1; }
+  .empty .eico { font-size:48px; margin-bottom:12px; opacity:.5; }
+
+  #toast {
+    position:fixed; bottom:24px; right:24px; z-index:9999;
+    padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600;
+    transform:translateY(60px); opacity:0;
+    transition:all .35s cubic-bezier(.34,1.56,.64,1);
+    pointer-events:none; display:flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow);
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+  #toast.success { background:#0d2b0d; border:1px solid rgba(74,222,128,0.3); color:var(--green); }
+  #toast.error   { background:#2b0d0d; border:1px solid rgba(248,113,113,0.3); color:var(--red); }
+
+  .loader { width:13px; height:13px; border:2px solid rgba(26,31,26,0.3); border-top-color:#1a1f1a; border-radius:50%; animation:spin .6s linear infinite; display:inline-block; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.75);
+    backdrop-filter:blur(6px); z-index:1000;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .overlay.active { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:32px; max-width:360px; width:90%;
+    transform:scale(.93); transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+    text-align:center; box-shadow:var(--shadow);
+  }
+  .overlay.active .modal { transform:scale(1); }
+  .modal-icon { font-size:44px; margin-bottom:12px; }
+  .modal h3 { font-family:'Lora',serif; font-size:20px; font-weight:700; margin-bottom:8px; }
+  .modal p  { color:var(--sub); font-size:13px; margin-bottom:22px; line-height:1.6; }
+  .modal-btns { display:flex; gap:10px; justify-content:center; }
+  .modal-btns .btn { min-width:110px; justify-content:center; }
+
+  @media(max-width:1000px){ .layout{grid-template-columns:1fr;} .fcard{position:static;} }
+  @media(max-width:640px){ header{padding:0 16px;} main{padding:20px 14px;} .stats{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">📚</div>
+    <div>
+      <div class="brand-name">Biblios</div>
+      <div class="brand-sub">Library System</div>
+    </div>
+  </div>
+  <div class="hright">
+    <div class="hchip"><span class="hchip-dot"></span><span id="api-status">Connecting…</span></div>
+  </div>
+</header>
+
+<main>
+
+  <div class="stats">
+    <div class="scard s1">
+      <div class="sc-top"><div class="sc-label">Total Books</div><div class="sc-icon">📚</div></div>
+      <div class="sc-val sv-green" id="s-total">0</div>
+    </div>
+    <div class="scard s2">
+      <div class="sc-top"><div class="sc-label">Available</div><div class="sc-icon">✅</div></div>
+      <div class="sc-val sv-teal" id="s-avail">0</div>
+    </div>
+    <div class="scard s3">
+      <div class="sc-top"><div class="sc-label">Borrowed</div><div class="sc-icon">📖</div></div>
+      <div class="sc-val sv-gold" id="s-borrowed">0</div>
+    </div>
+    <div class="scard s4">
+      <div class="sc-top"><div class="sc-label">Genres</div><div class="sc-icon">🏷️</div></div>
+      <div class="sc-val sv-red" id="s-genres">0</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- FORM -->
+    <div class="fcard">
+      <div class="fcard-head">
+        <div class="fcard-title">📝 Book Record</div>
+        <span class="mpill mp-add" id="mode-label">+ Add</span>
+      </div>
+      <div class="fcard-body">
+        <input type="hidden" id="book-id"/>
+
+        <div class="fg">
+          <label class="fl">Book Title</label>
+          <input class="fi" id="f-title" placeholder="e.g. Noli Me Tangere"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Author</label>
+          <input class="fi" id="f-author" placeholder="e.g. Jose Rizal"/>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">Genre</label>
+            <select class="fi" id="f-genre">
+              <option value="">— Select —</option>
+              <option>Fiction</option>
+              <option>Non-Fiction</option>
+              <option>Classic</option>
+              <option>Fantasy</option>
+              <option>Science</option>
+              <option>History</option>
+              <option>Drama</option>
+              <option>Inspirational</option>
+              <option>Mystery</option>
+              <option>Romance</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Year</label>
+            <input class="fi" id="f-year" type="number" placeholder="2024" min="1000" max="2099"/>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fi" id="f-status">
+            <option value="">— Select —</option>
+            <option>Available</option>
+            <option>Borrowed</option>
+            <option>Lost</option>
+          </select>
+        </div>
+
+        <div class="factions">
+          <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">
+            <span id="submit-text">📚 Add Book</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="resetForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKS -->
+    <div>
+      <div class="bsection-head">
+        <div class="bsection-title">📖 Book Collection</div>
+        <div class="toolbar">
+          <div class="sw">
+            <span class="si-icon">🔍</span>
+            <input class="si-in" id="search" placeholder="Search books…" oninput="applyFilters()"/>
+          </div>
+        </div>
+      </div>
+      <div class="genre-tabs" id="genre-tabs" style="margin-bottom:16px">
+        <button class="gtab active" onclick="filterGenre('all',this)">All</button>
+      </div>
+      <div class="books-grid" id="books-grid">
+        <div class="empty"><div class="eico">⏳</div><p>Loading books…</p></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>Remove Book?</h3>
+    <p id="modal-text">This book will be permanently removed from the library.</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="btn-del">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost/library-api/api/books";
+let books = [], deleteId = null, activeGenre = 'all';
+
+window.onload = () => { load(); };
+
+async function load() {
+  try {
+    const res  = await fetch(`${API}/read.php`);
+    const json = await res.json();
+    books = json.data || [];
+    renderBooks(books);
+    updateStats(books);
+    buildGenreTabs(books);
+    document.getElementById("api-status").textContent = "🟢 Online";
+  } catch(e) {
+    document.getElementById("api-status").textContent = "🔴 Offline";
+    document.getElementById("books-grid").innerHTML = `<div class="empty"><div class="eico">⚠️</div><p>Cannot connect. Check Laragon.</p></div>`;
+    showToast("Cannot connect to API.", "error");
+  }
+}
+
+function genreEmoji(g) {
+  const m = {"Fiction":"📖","Non-Fiction":"📰","Classic":"🏛️","Fantasy":"🧙","Science":"🔬","History":"📜","Drama":"🎭","Inspirational":"✨","Mystery":"🔍","Romance":"💕"};
+  return m[g] || "📚";
+}
+
+function statusBadge(s) {
+  const m = {"Available":"sb-avail","Borrowed":"sb-borrowed","Lost":"sb-lost"};
+  return `<span class="sbadge ${m[s]||'sb-avail'}">${esc(s)}</span>`;
+}
+
+function renderBooks(data) {
+  const grid = document.getElementById("books-grid");
+  if (!data.length) { grid.innerHTML=`<div class="empty"><div class="eico">📭</div><p>No books found.</p></div>`; return; }
+  grid.innerHTML = data.map((b,i)=>`
+    <div class="book-card" style="animation-delay:${i*.05}s">
+      <div class="book-spine ${b.status==='Borrowed'||b.status==='Lost'?'borrowed':''}"></div>
+      <div class="book-body">
+        <div class="book-genre-tag">${genreEmoji(b.genre)} ${esc(b.genre)}</div>
+        <div class="book-title">${esc(b.title)}</div>
+        <div class="book-author">by ${esc(b.author)}</div>
+        <div class="book-meta">
+          <span class="book-year">📅 ${esc(b.year)}</span>
+          ${statusBadge(b.status)}
+        </div>
+        <div class="book-actions">
+          <button class="btn btn-edit btn-sm" onclick="editBook(${b.id})">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDel(${b.id},'${esc(b.title)}')">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function buildGenreTabs(data) {
+  const genres = ['All', ...new Set(data.map(b=>b.genre))];
+  document.getElementById("genre-tabs").innerHTML = genres.map(g=>`
+    <button class="gtab ${g==='All'?'active':''}" onclick="filterGenre('${g==='All'?'all':g}',this)">${g==='All'?'All':genreEmoji(g)+' '+g}</button>
+  `).join("");
+}
+
+function filterGenre(genre, btn) {
+  activeGenre = genre;
+  document.querySelectorAll(".gtab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const filtered = books.filter(b => {
+    const mg = activeGenre==='all' || b.genre===activeGenre;
+    const ms = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    return mg && ms;
+  });
+  renderBooks(filtered);
+}
+
+function updateStats(data) {
+  document.getElementById("s-total").textContent   = data.length;
+  document.getElementById("s-avail").textContent   = data.filter(b=>b.status==="Available").length;
+  document.getElementById("s-borrowed").textContent= data.filter(b=>b.status==="Borrowed").length;
+  document.getElementById("s-genres").textContent  = new Set(data.map(b=>b.genre)).size;
+}
+
+async function submitForm() {
+  const id     = document.getElementById("book-id").value;
+  const title  = document.getElementById("f-title").value.trim();
+  const author = document.getElementById("f-author").value.trim();
+  const genre  = document.getElementById("f-genre").value;
+  const year   = document.getElementById("f-year").value.trim();
+  const status = document.getElementById("f-status").value;
+
+  if (!title||!author||!genre||!year||!status) { showToast("Please fill in all fields.","error"); return; }
+
+  const btn=document.getElementById("btn-submit"), txt=document.getElementById("submit-text");
+  btn.disabled=true; txt.innerHTML=`<span class="loader"></span> Saving…`;
+
+  const body={title,author,genre,year,status};
+  let url=`${API}/create.php`, method="POST";
+  if (id) { body.id=id; url=`${API}/update.php`; method="PUT"; }
+
+  try {
+    const res  = await fetch(url,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const json = await res.json();
+    if (json.status==="success") { showToast(id?"Book updated!":"Book added!","success"); resetForm(); load(); }
+    else showToast(json.message||"Error.","error");
+  } catch(e) { showToast("API error: "+e.message,"error"); }
+
+  btn.disabled=false;
+  txt.innerHTML = id ? "📚 Update Book" : "📚 Add Book";
+}
+
+async function editBook(id) {
+  try {
+    const res  = await fetch(`${API}/read_one.php?id=${id}`);
+    const json = await res.json();
+    if (json.status!=="success") { showToast("Not found.","error"); return; }
+    const d=json.data;
+    document.getElementById("book-id").value  = d.id;
+    document.getElementById("f-title").value  = d.title;
+    document.getElementById("f-author").value = d.author;
+    document.getElementById("f-genre").value  = d.genre;
+    document.getElementById("f-year").value   = d.year;
+    document.getElementById("f-status").value = d.status;
+    document.getElementById("mode-label").className   = "mpill mp-edit";
+    document.getElementById("mode-label").textContent = "✏️ Edit";
+    document.getElementById("submit-text").textContent = "📚 Update Book";
+    window.scrollTo({top:0,behavior:"smooth"});
+  } catch(e) { showToast("Failed to load.","error"); }
+}
+
+function resetForm() {
+  document.getElementById("book-id").value="";
+  ["f-title","f-author","f-genre","f-year","f-status"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("mode-label").className   = "mpill mp-add";
+  document.getElementById("mode-label").textContent = "+ Add";
+  document.getElementById("submit-text").textContent = "📚 Add Book";
+}
+
+function confirmDel(id,title) {
+  deleteId=id;
+  document.getElementById("modal-text").textContent=`Remove "${title}" from the library?`;
+  document.getElementById("modal-overlay").classList.add("active");
+  document.getElementById("btn-del").onclick=doDel;
+}
+function closeModal() { document.getElementById("modal-overlay").classList.remove("active"); deleteId=null; }
+async function doDel() {
+  if (!deleteId) return;
+  const id=deleteId; closeModal();
+  try {
+    const res  = await fetch(`${API}/delete.php`,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+    const json = await res.json();
+    if (json.status==="success") { showToast("Book removed.","success"); load(); }
+    else showToast(json.message||"Failed.","error");
+  } catch(e) { showToast("Error: "+e.message,"error"); }
+}
+
+let tt;
+function showToast(msg,type="success") {
+  const t=document.getElementById("toast");
+  t.textContent=(type==="success"?"✓ ":"✕ ")+msg;
+  t.className=`show ${type}`; clearTimeout(tt);
+  tt=setTimeout(()=>{t.className="";},3500);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+document.getElementById("modal-overlay").addEventListener("click",function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
